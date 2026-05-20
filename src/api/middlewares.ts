@@ -18,9 +18,11 @@ import { LinkProductToShopSchema } from "./admin/shops/[id]/products/middlewares
 import { LinkWarehouseToShopSchema } from "./admin/shops/[id]/warehouses/middlewares"
 import { UpdatePayoutSchema } from "./admin/shops/[id]/orders/middlewares"
 import { RegisterVendorSchema } from "./vendors/register/middlewares"
+import { ApplyWalletSchema, MockDepositSchema } from "./store/wallet/middlewares"
 
 const adminAuth = authenticate("user", ["session", "bearer", "api-key"])
 const vendorAuth = authenticate("vendor", ["session", "bearer"])
+const customerAuth = authenticate("customer", ["bearer"])
 
 export default defineMiddlewares({
   routes: [
@@ -350,6 +352,34 @@ export default defineMiddlewares({
           isList: true,
           defaultLimit: 20,
         }),
+      ],
+    },
+
+    // ─── Wallet Routes ────────────────────────────────────────
+    {
+      matcher: "/store/auth/customer/dev-token",
+      method: "POST",
+      middlewares: [],
+    },
+    {
+      matcher: "/store/wallet",
+      method: "GET",
+      middlewares: [customerAuth],
+    },
+    {
+      matcher: "/store/wallet/apply",
+      method: "POST",
+      middlewares: [
+        customerAuth,
+        validateAndTransformBody(ApplyWalletSchema),
+      ],
+    },
+    {
+      matcher: "/store/wallet/mock-deposit",
+      method: "POST",
+      middlewares: [
+        customerAuth,
+        validateAndTransformBody(MockDepositSchema),
       ],
     },
   ],
