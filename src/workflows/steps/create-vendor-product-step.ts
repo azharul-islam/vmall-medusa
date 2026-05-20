@@ -15,7 +15,7 @@ export const createVendorProductStep = createStep(
       container
     ).run({
       input: {
-        products: [input.product_data],
+        products: [input.product_data as any],
       },
     })
 

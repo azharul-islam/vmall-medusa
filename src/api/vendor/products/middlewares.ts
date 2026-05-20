@@ -19,7 +19,7 @@ export const CreateVendorProductSchema = z.object({
       currency_code: z.string(),
       amount: z.number(),
     })).optional(),
-    options: z.record(z.string()).optional(),
+    options: z.record(z.string(), z.any()).optional(),
     inventory_quantity: z.number().optional(),
   })).optional(),
 })
