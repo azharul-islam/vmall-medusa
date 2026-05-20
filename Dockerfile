@@ -10,7 +10,7 @@ ENV JOBS=2
 ENV MAKEFLAGS="-j 2"
 
 # 3. Install ALL dependencies 
-RUN npm ci --no-audit --no-fund
+RUN npm ci --no-audit --no-fund --legacy-peer-deps
 
 # 4. Copy all source code
 COPY . .
