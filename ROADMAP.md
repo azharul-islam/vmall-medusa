@@ -49,6 +49,9 @@
 - [x] Marketplace overview route (`/marketplace`) — stats cards, quick actions, recent activity
 - [x] Backend stats endpoint (`GET /admin/marketplace/stats`) — aggregated counts + recent items
 
+### Platform Upgrades
+- [x] Medusa 2.25.4 → 2.25.8 (2026-12-30): all `@medusajs/*` deps bumped (`medusa`, `framework`, `cli`, `admin-sdk`, `loyalty-plugin`, `test-utils`); transitive `@medusajs/ui` 4.3.15, `dashboard`/`icons`/`js-sdk`/`file-s3` 2.25.8. Admin bundler fixes: root `vite` 5.4.14 → 8.4.6 (`@vitejs/plugin-react` 6 requires Vite 8) and `@tanstack/react-table@9.3.1` devDependency (loyalty-plugin admin bundle import). Fixed the seed script `parent.children` TS error so `medusa build` exits 0. Verified: build, 247 unit tests, `npm ci --dry-run`. **Deploy note:** run `npx medusa db:migrate` (2.25.5 ships migrations).
+
 ---
 
 ## Current State

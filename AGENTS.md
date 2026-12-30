@@ -1,8 +1,8 @@
 # AGENTS.md - vmall (Medusa v2)
 
 ## Project
-- Medusa v2.13.6 e-commerce backend
-- Node >=20 required
+- Medusa v2.25.8 e-commerce backend
+- Node >=22.22 required
 - Package manager: npm (not yarn, despite .yarnrc.yml)
 
 ## Commands
@@ -15,6 +15,40 @@ npm run test:unit
 npm run test:integration:http
 npm run test:integration:modules
 ```
+
+## Product images
+
+Product photos must already be transparent cutouts (remove the background
+outside this repo). The CLI trims to the subject's alpha bounding box, keeps
+its natural aspect ratio, caps the longest side without upscaling (default
+2560), strips metadata and uploads one full-resolution WebP. Padding is owned
+by the app's display surfaces, never baked into the image.
+
+```bash
+# Preview/conversion only — no DB or S3 needed, writes .webp + .preview.png
+npm run product-images -- --dry-run --out /tmp/product-previews ./cutout1.png ./cutout2.webp
+
+# Upload and append to a product's gallery (use --dry-run first!)
+npm run product-images -- --product <product-id-or-handle> ./cutout1.png
+
+# Replace the gallery (also sets thumbnail), or force thumbnail while appending
+npm run product-images -- --product <handle> --replace ./cutout1.png
+npm run product-images -- --product <handle> --thumbnail ./cutout1.png
+```
+
+- Flags: `--product`, `--dry-run`, `--out <dir>` (default `uploads/product-images`),
+  `--replace`, `--thumbnail`, `--size` (2560), `--quality` (86),
+  `--max-bytes` (2 MiB), `--alpha-threshold` (8). Files are positional.
+- Opaque inputs (JPEG, PNG without a transparent background, alpha channel
+  that is fully opaque) are rejected with a clear message.
+- Upload uses the Medusa file module (`@medusajs/file-s3`), so `S3_FILE_URL`,
+  `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_BUCKET` and `S3_ENDPOINT`
+  must be set in `.env` (and in the deployment environment). `--replace`
+  replaces the product's image list but does not delete the old S3 objects.
+- The launcher `scripts/product-images.cjs` exists because Medusa's own `exec`
+  CLI rejects unknown flags; dry-run goes straight through `ts-node`.
+- Processing policy lives in `src/utils/product-image/process.ts` (unit tests
+  in `src/utils/product-image/__tests__/`).
 
 ## Testing
 - Jest with `--experimental-vm-modules --runInBand --forceExit`
@@ -87,3 +121,9 @@ Required vars in `.env`: DATABASE_URL, REDIS_URL, STORE_CORS, ADMIN_CORS, AUTH_C
 npx medusa db:generate   # Create migration
 npx medusa db:migrate    # Apply migrations
 ```
+
+## Related Docs (Flutter Frontend)
+- **Architecture overview**: `~/Projects/vmall/docs/ARCHITECTURE.md`
+- **Data model map**: `~/Projects/vmall/docs/DATA-MODEL.md`
+- **Flutter agent instructions**: `~/Projects/vmall/.opencode/AGENTS.md`
+- **Routing guide**: `~/Projects/vmall/lib/core/navigation/ROUTING_GUIDE.md`

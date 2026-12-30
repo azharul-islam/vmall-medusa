@@ -29,6 +29,8 @@ import {
 import { useState, useMemo } from "react"
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { sdk } from "../../lib/sdk"
+import { useVendorOrders } from "../../lib/useVendorOrders"
+import { VendorOrdersTab } from "../../components/vendor/vendor-orders-tab"
 import "../../global.css"
 
 interface VendorMe {
@@ -141,6 +143,11 @@ const VendorDashboard = () => {
   })
 
   const shop = data?.shop
+  const ordersController = useVendorOrders({
+    shopId: shop?.id ?? null,
+    activeTab,
+    onOpenOrders: () => setActiveTab("orders"),
+  })
 
   if (isLoading) {
     return (
@@ -164,6 +171,10 @@ const VendorDashboard = () => {
 
   return (
     <Container className="divide-y p-0">
+      <div role="status" aria-live="polite" className="sr-only">
+        {ordersController.announcement}
+      </div>
+
       {isSuspended && (
         <div className="bg-ui-tag-red-bg px-6 py-3">
           <Text size="small" weight="plus" className="text-ui-tag-red-text">
@@ -197,7 +208,14 @@ const VendorDashboard = () => {
           <Tabs.List>
             <Tabs.Trigger value="overview">Overview</Tabs.Trigger>
             <Tabs.Trigger value="products"><ShoppingBag className="mr-2 size-4" />Products</Tabs.Trigger>
-            <Tabs.Trigger value="orders"><ReceiptPercent className="mr-2 size-4" />Orders</Tabs.Trigger>
+            <Tabs.Trigger value="orders">
+              <ReceiptPercent className="mr-2 size-4" />Orders
+              {ordersController.unreadCount > 0 && (
+                <Badge size="2xsmall" color="red" className="ml-2">
+                  {ordersController.unreadCount}
+                </Badge>
+              )}
+            </Tabs.Trigger>
             <Tabs.Trigger value="payouts"><ReceiptPercent className="mr-2 size-4" />Payouts</Tabs.Trigger>
             <Tabs.Trigger value="warehouses"><ArchiveBox className="mr-2 size-4" />Warehouses</Tabs.Trigger>
             <Tabs.Trigger value="malls"><MapPin className="mr-2 size-4" />Malls</Tabs.Trigger>
@@ -243,7 +261,7 @@ const VendorDashboard = () => {
             <VendorProductsTab />
           </Tabs.Content>
           <Tabs.Content value="orders" className="pt-4">
-            <VendorOrdersTab />
+            <VendorOrdersTab controller={ordersController} />
           </Tabs.Content>
           <Tabs.Content value="payouts" className="pt-4">
             <VendorPayoutsTab />
@@ -343,58 +361,6 @@ function VendorProductsTab() {
       <DataTable instance={table}><DataTable.Table /></DataTable>
     </>
   )
-}
-
-function VendorOrdersTab() {
-  const { data, isLoading } = useQuery({
-    queryFn: async () => {
-      const response = await sdk.client.fetch<{ orders: ShopOrderLink[] }>("/admin/vendor/orders")
-      return response
-    },
-    queryKey: ["vendor-orders"],
-  })
-
-  const colHelper = createDataTableColumnHelper<ShopOrderLink>()
-  const columns = useMemo(() => [
-    colHelper.accessor("order.display_id", {
-      header: "Order",
-      cell: ({ getValue }) => <Text size="small" weight="plus">#{getValue()}</Text>,
-    }),
-    colHelper.accessor("payout_status", {
-      header: "Payout Status",
-      cell: ({ getValue }) => (
-        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${getPayoutBadgeClass(getValue() ?? "")}`}>
-          {getValue() ?? "—"}
-        </span>
-      ),
-    }),
-    colHelper.accessor("payout_amount", {
-      header: "Payout",
-      cell: ({ getValue }) => (
-        <Text size="small" className="text-ui-fg-subtle">
-          {getValue() != null ? Number(getValue()).toFixed(2) : "—"}
-        </Text>
-      ),
-    }),
-    colHelper.accessor("commission_amount", {
-      header: "Commission",
-      cell: ({ getValue }) => (
-        <Text size="small" className="text-ui-fg-subtle">
-          {getValue() != null ? Number(getValue()).toFixed(2) : "—"}
-        </Text>
-      ),
-    }),
-  ], [])
-
-  const table = useDataTable({
-    data: data?.orders ?? [],
-    columns,
-    getRowId: (row) => row.id,
-    rowCount: data?.orders?.length ?? 0,
-    isLoading,
-  })
-
-  return <DataTable instance={table}><DataTable.Table /></DataTable>
 }
 
 function VendorPayoutsTab() {

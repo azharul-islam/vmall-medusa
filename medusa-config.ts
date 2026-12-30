@@ -2,6 +2,17 @@ import { loadEnv, defineConfig } from '@medusajs/framework/utils'
 
 loadEnv(process.env.NODE_ENV || 'development', process.cwd())
 
+// `medusa build` loads the config without runtime secrets; only enforce them at runtime.
+const isBuild = process.argv.includes("build") || process.env.npm_lifecycle_event === "build"
+if (!isBuild) {
+  if (!process.env.JWT_SECRET) {
+    throw new Error("JWT_SECRET environment variable is required but not set")
+  }
+  if (!process.env.COOKIE_SECRET) {
+    throw new Error("COOKIE_SECRET environment variable is required but not set")
+  }
+}
+
 module.exports = defineConfig({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
@@ -10,8 +21,8 @@ module.exports = defineConfig({
       storeCors: process.env.STORE_CORS!,
       adminCors: process.env.ADMIN_CORS!,
       authCors: process.env.AUTH_CORS!,
-      jwtSecret: process.env.JWT_SECRET || "supersecret",
-      cookieSecret: process.env.COOKIE_SECRET || "supersecret",
+      jwtSecret: process.env.JWT_SECRET!,
+      cookieSecret: process.env.COOKIE_SECRET!,
       authMethodsPerActor: {
         user: ["emailpass"],
         vendor: ["emailpass"],

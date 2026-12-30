@@ -19,3 +19,8 @@ html.vendor-user aside div.px-3:has(a[href="/price-lists"]) {
 html.vendor-user aside div.px-3:has(a[href="/settings"]) {
   display: none;
 }
+
+/* Highlight rows that arrived since the Orders tab baseline was established. */
+tr:has([data-vendor-new-order]) td {
+  background-color: var(--bg-highlight);
+}

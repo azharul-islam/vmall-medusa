@@ -45,6 +45,11 @@ export default defineMiddlewares({
       middlewares: [adminAuth],
     },
     {
+      matcher: "/admin/orders/:id/fleet-sync",
+      method: "POST",
+      middlewares: [adminAuth],
+    },
+    {
       matcher: "/admin/stock-locations/:id/shop",
       method: "GET",
       middlewares: [adminAuth],
@@ -92,6 +97,11 @@ export default defineMiddlewares({
     {
       matcher: "/admin/vendor/orders",
       method: "GET",
+      middlewares: [vendorAuth],
+    },
+    {
+      matcher: "/admin/vendor/orders/:id/ready",
+      method: "POST",
       middlewares: [vendorAuth],
     },
     {
@@ -344,6 +354,16 @@ export default defineMiddlewares({
       ],
     },
     {
+      matcher: "/store/shops/:id",
+      method: "GET",
+      middlewares: [
+        validateAndTransformQuery(createFindParams(), {
+          defaults: ["id", "name", "handle", "logo", "banner", "description", "status"],
+          isList: false,
+        }),
+      ],
+    },
+    {
       matcher: "/store/shops/:id/products",
       method: "GET",
       middlewares: [
@@ -354,8 +374,14 @@ export default defineMiddlewares({
         }),
       ],
     },
+    {
+      matcher: "/store/products/:id/shop",
+      method: "GET",
+      middlewares: [],
+    },
 
     // ─── Wallet Routes ────────────────────────────────────────
+    // dev-token: verifies Supabase JWT internally (no Medusa auth middleware needed)
     {
       matcher: "/store/auth/customer/dev-token",
       method: "POST",
@@ -374,6 +400,7 @@ export default defineMiddlewares({
         validateAndTransformBody(ApplyWalletSchema),
       ],
     },
+    // mock-deposit: dev-only endpoint, disabled in production via route handler guard
     {
       matcher: "/store/wallet/mock-deposit",
       method: "POST",
