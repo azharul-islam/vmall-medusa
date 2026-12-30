@@ -16,7 +16,7 @@ export default defineLink(
         },
         status: {
           type: "text",
-          defaultValue: "active",
+          defaultValue: "'active'",
         },
         commission_rate: {
           type: "decimal",

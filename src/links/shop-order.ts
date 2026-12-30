@@ -13,7 +13,7 @@ export default defineLink(
       extraColumns: {
         payout_status: {
           type: "text",
-          defaultValue: "pending",
+          defaultValue: "'pending'",
         },
         payout_amount: {
           type: "decimal",
